@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Produto</title>
+
+  <style>
+    body {
+      background:#0f172a;
+      color:#f8fafc;
+      font-family:Arial, sans-serif;
+      padding:20px;
+    }
+
+    h1 {
+      margin-bottom:20px;
+      text-align:center;
+    }
+
+    .card {
+      background:#1e293b;
+      padding:20px;
+      border-radius:12px;
+      max-width:500px;
+      margin:0 auto;
+      box-shadow:0 6px 20px rgba(0,0,0,0.35);
+    }
+
+    label {
+      font-size:0.9rem;
+      margin-bottom:6px;
+      display:block;
+      color:#cbd5e1;
+    }
+
+    input, select, textarea {
+      width:100%;
+      padding:12px;
+      margin-bottom:18px;
+      border:none;
+      border-radius:8px;
+      background:#0f172a;
+      color:white;
+      font-size:1rem;
+    }
+
+    textarea {
+      min-height:80px;
+    }
+
+    .imagem-atual {
+      text-align:center;
+      margin:15px 0;
+    }
+
+    .imagem-atual img {
+      width:150px;
+      height:150px;
+      object-fit:cover;
+      border-radius:10px;
+      border:2px solid #334155;
+    }
+
+    .botoes {
+      display:flex;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .btn-salvar {
+      background:#16a34a;
+      flex:1;
+      padding:12px;
+      border:none;
+      border-radius:8px;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+      transition:0.2s;
+    }
+
+    .btn-salvar:hover {
+      background:#22c55e;
+    }
+
+    .btn-voltar {
+      background:#475569;
+      padding:12px;
+      border:none;
+      border-radius:8px;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+      flex:0.5;
+      text-align:center;
+      text-decoration:none;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      transition:0.2s;
+    }
+
+    .btn-voltar:hover {
+      background:#64748b;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Editar Produto</h1>
+
+<div class="card">
+  <form method="post" action="/admin/produto/{{ produto['id'] }}/atualizar" 
+        enctype="multipart/form-data">
+
+    <label>Nome</label>
+    <input type="text" name="nome" value="{{ produto['nome'] }}" required>
+
+    <label>Preço</label>
+    <input type="number" name="preco" step="0.01" 
+           value="{{ produto['preco'] }}" required>
+
+    <label>Categoria</label>
+    <select name="categoria">
+      {% for c in categorias %}
+      <option value="{{ c['id'] }}" 
+              {% if c['id'] == produto['categoria_id'] %}selected{% endif %}>
+        {{ c['nome'] }}
+      </option>
+      {% endfor %}
+    </select>
+
+    <label>Descrição</label>
+    <textarea name="descricao">{{ produto['descricao'] }}</textarea>
+
+    <label>Imagem atual</label>
+    <div class="imagem-atual">
+      {% if produto['imagem'] %}
+      <img src="{{ url_for('static', filename=produto['imagem']) }}">
+      {% else %}
+      <p>Sem imagem disponível</p>
+      {% endif %}
+    </div>
+
+    <label>Nova imagem (opcional)</label>
+    <input type="file" name="imagem" accept="image/*">
+
+    <div class="botoes">
+      <button type="submit" class="btn-salvar">Salvar</button>
+      <a href="/admin/produtos" class="btn-voltar">Voltar</a>
+    </div>
+
+  </form>
+</div>
+
+</body>
+</html>

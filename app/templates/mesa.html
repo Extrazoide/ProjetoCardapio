@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Mesa {{ mesa['nome'] }}</title>
+
+  <!-- CSS unificado do tema moderno -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/mesa.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="left">
+    <h1>Mesa {{ mesa['nome'] }}</h1>
+    <p class="sub">Sessão #{{ sessao['id'] }} — Aberta em {{ sessao['aberta_em'] }}</p>
+  </div>
+
+  <div class="right">
+    <a class="btn btn-voltar" href="/admin/mesas/painel">⬅ Voltar</a>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- INFO DA MESA -->
+  <section class="info-card">
+    <p><strong>Capacidade:</strong> {{ mesa['capacidade'] or "—" }}</p>
+    <p><strong>Observação:</strong> {{ mesa['observacao'] or "—" }}</p>
+  </section>
+
+  <h2 class="titulo-sec">Pedidos desta mesa</h2>
+
+  <div id="pedidos-container">
+    {% if pedidos %}
+      {% for p in pedidos %}
+        <article class="pedido-card">
+          <div class="pedido-header">
+            <h3>#{{ p['id'] }}</h3>
+            <span class="pedido-data">{{ p['data_hora'] }}</span>
+          </div>
+
+          <ul class="lista-itens">
+            {% for item in itens[p['id']] %}
+              <li>{{ item['qtd'] }}x {{ item['produto'] }} — R$ {{ "%.2f"|format(item['subtotal']) }}</li>
+            {% endfor %}
+          </ul>
+
+          <div class="pedido-total">
+            Total: <span>R$ {{ "%.2f"|format(p['total']) }}</span>
+          </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <p class="vazio">Nenhum pedido ainda.</p>
+    {% endif %}
+  </div>
+
+  <div class="acoes">
+    <a class="btn btn-add" href="/mesa/{{ mesa['id'] }}/pedido">➕ Novo Pedido</a>
+    <a class="btn btn-close" href="/mesa/{{ mesa['id'] }}/fechar">💵 Fechar Conta</a>
+  </div>
+
+</main>
+
+<!-- JS DE AUTO-UPDATE -->
+<script>
+const mesaId = {{ mesa['id'] }};
+const container = document.getElementById("pedidos-container");
+
+async function atualizar() {
+    const resp = await fetch(`/api/mesa/${mesaId}/status`);
+    const data = await resp.json();
+
+    if (data.status === "fechada") {
+        window.location.href = "/admin/mesas/painel";
+        return;
+    }
+
+    let html = "";
+
+    data.pedidos.forEach(p => {
+        html += `
+        <article class="pedido-card">
+          <div class="pedido-header">
+            <h3>#${p.id}</h3>
+            <span class="pedido-data">${p.data_hora}</span>
+          </div>
+
+          <ul class="lista-itens">
+            ${p.itens.map(i => `
+              <li>${i.qtd}x ${i.produto} — R$ ${i.subtotal.toFixed(2)}</li>
+            `).join("")}
+          </ul>
+
+          <div class="pedido-total">
+            Total: <span>R$ ${p.total.toFixed(2)}</span>
+          </div>
+        </article>`;
+    });
+
+    container.innerHTML = html || `<p class="vazio">Nenhum pedido ainda.</p>`;
+}
+
+setInterval(atualizar, 3000);
+atualizar();
+</script>
+
+</body>
+</html>

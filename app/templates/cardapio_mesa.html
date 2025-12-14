@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Pedido — Mesa {{ mesa['nome'] }}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cardapio_mesa.css') }}">
+</head>
+
+<body>
+
+<header class="topo">
+    <h1>Mesa {{ mesa['nome'] }}</h1>
+    <small>Sessão #{{ sessao['id'] }}</small>
+</header>
+
+<div class="container">
+
+    <!-- ==========================
+         CATEGORIAS
+    =========================== -->
+    <aside class="categorias">
+        <h2>Categorias</h2>
+
+        <button class="cat-btn active" data-cat="all">
+            <span class="cor" style="background:#64748b"></span>
+            Todas
+        </button>
+
+        {% for c in categorias %}
+            <button class="cat-btn" data-cat="{{ c['id'] }}">
+                <span class="cor" style="background: {{ c['cor'] }}"></span>
+                {{ c['nome'] }}
+            </button>
+        {% endfor %}
+    </aside>
+
+
+
+    <!-- ==========================
+         LISTA DE PRODUTOS
+    =========================== -->
+    <section class="produtos">
+
+        {% for p in produtos %}
+        <div class="produto-card" data-cat="{{ p['categoria_id'] }}">
+
+            <div class="produto-img">
+                {% if p['imagem'] %}
+                    <img src="{{ url_for('static', filename=p['imagem']) }}">
+                {% else %}
+                    <img src="{{ url_for('static', filename='img/sem_foto.png') }}">
+                {% endif %}
+            </div>
+
+            <div class="produto-info">
+                <strong>{{ p['nome'] }}</strong>
+                <span class="preco">R$ {{ "%.2f"|format(p['preco']) }}</span>
+
+                <!-- 🔥 Contador de quantidade -->
+                <div class="qty-box">
+                    <button class="qty-btn" onclick="alterarQtd(this, -1)">−</button>
+                    <span class="qty-value">1</span>
+                    <button class="qty-btn" onclick="alterarQtd(this, 1)">+</button>
+                </div>
+
+                <!-- Botão adicionar -->
+                <button class="add-btn"
+                        data-id="{{ p['produto_id'] }}"
+                        data-nome="{{ p['nome'] }}"
+                        data-preco="{{ p['preco'] }}">
+                    ➕ Adicionar
+                </button>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </section>
+
+
+
+    <!-- ==========================
+         CARRINHO
+    =========================== -->
+    <aside class="carrinho">
+        <h3>Pedido da Mesa</h3>
+
+        <div id="itens-carrinho"></div>
+
+        <div class="total">
+            Total: <strong id="total">R$ 0,00</strong>
+        </div>
+
+        <button id="enviar-pedido" class="btn-finalizar">
+            🧑‍🍳 Enviar para Cozinha
+        </button>
+
+        <a href="/mesa/{{ mesa['id'] }}" class="btn-voltar">⬅ Voltar</a>
+    </aside>
+
+</div>
+
+
+<!-- =====================================================
+         SCRIPTS DO PEDIDO / CARRINHO
+===================================================== -->
+<script>
+let itens = [];
+
+/* =====================================================
+      ALTERAR QUANTIDADE DO PRODUTO (+ / −)
+===================================================== */
+function alterarQtd(btn, delta) {
+    const box = btn.closest(".qty-box");
+    const valueEl = box.querySelector(".qty-value");
+
+    let qtd = parseInt(valueEl.textContent);
+    qtd += delta;
+
+    if (qtd < 1) qtd = 1;
+
+    valueEl.textContent = qtd;
+}
+
+/* =====================================================
+             ALTERAR QUANTIDADE NO CARRINHO
+===================================================== */
+function alterarQtdCarrinho(index, delta) {
+    itens[index].qtd += delta;
+
+    if (itens[index].qtd <= 0) {
+        itens.splice(index, 1);
+    }
+
+    atualizarCarrinho();
+}
+
+/* =====================================================
+                 ATUALIZA CARRINHO
+===================================================== */
+function atualizarCarrinho() {
+    const div = document.getElementById("itens-carrinho");
+    div.innerHTML = "";
+
+    let total = 0;
+
+    itens.forEach((item, index) => {
+        const subtotal = item.preco * item.qtd;
+        total += subtotal;
+
+        div.innerHTML += `
+            <div class="item">
+
+                <div class="cart-left">
+                    <button class="cart-btn" onclick="alterarQtdCarrinho(${index}, -1)">−</button>
+                    <span class="cart-qtd">${item.qtd}</span>
+                    <button class="cart-btn" onclick="alterarQtdCarrinho(${index}, 1)">+</button>
+                </div>
+
+                <span class="cart-name">${item.nome}</span>
+                <span class="cart-price">R$ ${subtotal.toFixed(2)}</span>
+
+                <button class="cart-remove" onclick="remover(${index})">❌</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerText = "R$ " + total.toFixed(2);
+}
+
+/* =====================================================
+                REMOVER ITEM
+===================================================== */
+function remover(idx) {
+    itens.splice(idx, 1);
+    atualizarCarrinho();
+}
+
+/* =====================================================
+             ADICIONAR PRODUTO AO CARRINHO
+===================================================== */
+document.querySelectorAll(".add-btn").forEach(btn => {
+    btn.onclick = () => {
+
+        const card = btn.closest(".produto-card");
+        const qtd = parseInt(card.querySelector(".qty-value").textContent);
+
+        const prod = {
+            id: btn.dataset.id,
+            nome: btn.dataset.nome,
+            preco: parseFloat(btn.dataset.preco),
+            qtd
+        };
+
+        let existente = itens.find(i => i.id == prod.id);
+
+        if (existente) existente.qtd += qtd;
+        else itens.push(prod);
+
+        atualizarCarrinho();
+    };
+});
+
+/* =====================================================
+               ENVIAR PEDIDO PARA COZINHA
+===================================================== */
+document.getElementById("enviar-pedido").onclick = async () => {
+    if (itens.length === 0) {
+        alert("Carrinho vazio.");
+        return;
+    }
+
+    const payload = {
+        mesa_id: {{ mesa['id'] }},
+        sessao_id: {{ sessao['id'] }},
+        itens: itens
+    };
+
+    const resp = await fetch("/api/pedido/mesa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    });
+
+    const data = await resp.json();
+
+    if (data.status === "ok") {
+        alert("Pedido enviado para a cozinha! 🔥");
+        window.location.href = "/mesa/{{ mesa['id'] }}";
+    } else {
+        alert("Erro ao enviar pedido.");
+    }
+};
+</script>
+
+
+
+<!-- =====================================================
+               FILTRO DE CATEGORIAS
+===================================================== -->
+<script>
+const botoesCat = document.querySelectorAll(".cat-btn");
+const produtos = document.querySelectorAll(".produto-card");
+
+botoesCat.forEach(btn => {
+    btn.addEventListener("click", () => {
+
+        botoesCat.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        const cat = btn.dataset.cat;
+
+        produtos.forEach(prod => {
+            const prodCat = prod.dataset.cat;
+
+            prod.style.display = (cat === "all" || cat === prodCat)
+                ? "block"
+                : "none";
+        });
+    });
+});
+</script>
+
+</body>
+</html>

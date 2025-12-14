@@ -1,0 +1,86 @@
+body {
+    background:#0f172a;
+    color:#f1f5f9;
+    font-family:Arial;
+    padding:20px;
+}
+
+h1,h2 {
+    margin-bottom:15px;
+}
+
+.box, .cat-card {
+    background:#1e293b;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.25);
+}
+
+input {
+    width:100%;
+    padding:10px;
+    margin-bottom:12px;
+    border:none;
+    border-radius:6px;
+    background:#0f172a;
+    color:white;
+}
+
+button {
+    width:100%;
+    padding:12px;
+    background:#16a34a;
+    border:none;
+    border-radius:6px;
+    color:white;
+    cursor:pointer;
+}
+
+.cat-card {
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.cat-color {
+    width:40px;
+    height:40px;
+    border-radius:8px;
+}
+
+.btn-edit {
+    background:#f59e0b;
+    padding:8px 12px;
+    border-radius:6px;
+    color:white;
+    text-decoration:none;
+    margin-right:6px;
+}
+
+.btn-delete {
+    background:#dc2626;
+    padding:8px 12px;
+    border-radius:6px;
+    color:white;
+    text-decoration:none;
+}
+.btn-ordenar-container {
+  margin: 20px 0;
+  text-align: right;
+}
+
+.btn-ordenar {
+  background: #f97316;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  transition: 0.2s;
+}
+
+.btn-ordenar:hover {
+  background: #fb923c;
+}

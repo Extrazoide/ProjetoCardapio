@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel de Mesas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS SEPARADO -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/painel_mesas.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <h1>Painel de Mesas</h1>
+    <p class="subtitle">Visão geral das mesas</p>
+  </div>
+  <div class="topbar-right">
+    <span id="clock"></span>
+    <a class="btn btn-voltar" href="/painel">⬅ Voltar</a>
+
+</header>
+
+<main class="board">
+
+  <div class="topbar-mesas">
+    <h2>Mesas ativas</h2>
+    <a href="/admin/mesas">⚙️ Gerenciar mesas</a>
+  </div>
+
+  <section class="grid-mesas">
+
+    {% for m in mesas %}
+      {% set status = 'livre' %}
+      {% if not m['ativa'] %}
+        {% set status = 'inativa' %}
+      {% elif m['sessao_id'] %}
+        {% set status = 'aberta' %}
+      {% endif %}
+
+      <article class="mesa-card-painel">
+
+        <div class="mesa-nome">{{ m['nome'] }}</div>
+
+        {% if m['capacidade'] %}
+          <div class="mesa-capacidade">{{ m['capacidade'] }} lugares</div>
+        {% endif %}
+
+        {% if m['observacao'] %}
+          <div class="mesa-obs">{{ m['observacao'] }}</div>
+        {% endif %}
+
+        <span class="mesa-status-pill 
+          {% if status=='livre' %}status-livre
+          {% elif status=='aberta' %}status-aberta
+          {% else %}status-inativa{% endif %}">
+          {% if status=='livre' %}Livre{% elif status=='aberta' %}Em atendimento{% else %}Inativa{% endif %}
+        </span>
+
+        {% if m['sessao_id'] %}
+          <div class="mesa-sessao-info">Sessão #{{ m['sessao_id'] }} — aberta em {{ m['aberta_em'] }}</div>
+        {% endif %}
+
+        <div class="mesa-botoes">
+
+          {% if not m['ativa'] %}
+            <a class="btn-fechar" href="/admin/mesa/{{ m['id'] }}/ativar">Ativar</a>
+
+          {% elif not m['sessao_id'] %}
+            <a class="btn-abrir" href="/admin/mesa/{{ m['id'] }}/abrir">Abrir Mesa</a>
+
+          {% else %}
+            <a class="btn-continuar" href="/mesa/{{ m['id'] }}/pedido">Continuar Pedido</a>
+            <a class="btn-fechar" href="/mesa/{{ m['id'] }}/fechar">Fechar Conta</a>
+          {% endif %}
+
+        </div>
+
+      </article>
+
+    {% endfor %}
+  </section>
+
+</main>
+
+<script>
+function iniciarRelogio() {
+  const el = document.getElementById("clock");
+  function atualizar() {
+    const d = new Date();
+    el.textContent = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;
+  }
+  atualizar();
+  setInterval(atualizar, 1000);
+}
+document.addEventListener("DOMContentLoaded", iniciarRelogio);
+</script>
+
+</body>
+</html>

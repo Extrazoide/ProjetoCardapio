@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Burguer Delivery • Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+
+<div class="login-container">
+
+  <div class="login-card">
+
+    <img src="{{ url_for('static', filename='img/logo_login.png') }}" class="logo">
+
+    <h2>Burguer Delivery</h2>
+    <p class="subtitle">Acesso ao Sistema</p>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% if msgs %}
+        <div class="alert">
+          {{ msgs[0][1] }}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+      <label>Usuário</label>
+      <input type="text" name="username" required autofocus>
+
+      <label>Senha</label>
+      <input type="password" name="senha" required>
+
+      <button type="submit">Entrar</button>
+    </form>
+
+  </div>
+
+</div>
+
+</body>
+</html>

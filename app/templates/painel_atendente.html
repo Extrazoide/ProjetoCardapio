@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="at-container">
+
+    <h1 class="at-title">👨‍🍳 Painel do Atendente</h1>
+
+    <p class="at-welcome">
+        Olá, <strong>{{ session['username'] }}</strong>
+        <span class="role-tag-at">atendente</span>
+    </p>
+
+    <ul class="at-menu">
+        <li><a href="/admin/mesas/painel">🍽️ Abrir / Ver Mesas</a></li>
+        <li><a href="/logout">🚪 Sair</a></li>
+    </ul>
+
+</div>
+
+{% endblock %}

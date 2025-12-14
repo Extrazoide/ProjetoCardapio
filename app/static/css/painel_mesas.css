@@ -1,0 +1,158 @@
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --accent: #22c55e;
+  --accent-dark: #16a34a;
+  --warning: #facc15;
+  --danger: #ef4444;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --border: #334155;
+}
+
+body {
+  background: radial-gradient(circle at top, #111827 0, #020617 55%);
+  color: var(--text);
+  font-family: "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+/* Topo */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.topbar-left h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.subtitle {
+  margin-top: 3px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+#clock {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+/* título */
+.topbar-mesas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.topbar-mesas a {
+  color: #38bdf8;
+  text-decoration: none;
+}
+
+/* GRID DE MESAS */
+.grid-mesas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px;
+}
+
+/* CARD */
+.mesa-card-painel {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5px;
+  transition: 0.25s;
+}
+
+.mesa-card-painel:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+}
+
+.mesa-nome {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.mesa-capacidade {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.mesa-obs {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* STATUS */
+.mesa-status-pill {
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 0.73rem;
+  display: inline-block;
+  margin-top: 5px;
+  font-weight: 600;
+}
+
+.status-livre { background: #16a34a33; color: var(--accent); }
+.status-aberta { background: #facc1533; color: var(--warning); }
+.status-inativa { background: #991b1b55; color: var(--danger); }
+
+/* Sessão */
+.mesa-sessao-info {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* BOTÕES */
+.mesa-botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mesa-botoes a {
+  padding: 8px;
+  border-radius: 8px;
+  text-decoration: none;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.btn-abrir {
+  background: var(--accent);
+  color: #022c22;
+}
+
+.btn-continuar {
+  background: #0ea5e9;
+  color: #0f172a;
+}
+
+.btn-fechar {
+  background: #f97316;
+  color: #1b1205;
+}
+
+.btn-abrir:hover,
+.btn-continuar:hover,
+.btn-fechar:hover {
+  opacity: 0.85;
+}

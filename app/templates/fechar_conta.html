@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Fechar Conta — Mesa {{ mesa['nome'] }}</title>
+
+  <!-- CSS externo -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fechar_conta.css') }}">
+</head>
+<body>
+
+<!-- RAIZ COM OS DADOS PARA O JS -->
+<div id="fechar-conta-root"
+     data-mesa-id="{{ mesa['id'] }}"
+     data-sessao-id="{{ sessao['id'] }}"
+     data-total-mesa="{{ '%.2f'|format(total) }}"
+     data-total-pago="{{ '%.2f'|format(total_pago) }}"
+     data-troco-total="{{ '%.2f'|format(troco_total) }}">
+
+  <div class="page">
+
+    <div class="titulo">
+      <h1>Fechamento da Mesa {{ mesa['nome'] }}</h1>
+      <small>
+        Sessão #{{ sessao['id'] }} • aberta em {{ sessao['aberta_em'] }}  
+        {% if saldo_restante > 0 %}
+          • <span style="color:#fbbf24;">Pagamento parcial permitido</span>
+        {% else %}
+          • <span style="color:#22c55e;">Pronta para fechar</span>
+        {% endif %}
+      </small>
+    </div>
+
+    <div class="grid">
+
+      <!-- COLUNA ESQUERDA: PEDIDOS -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3>Consumo da mesa</h3>
+            <small style="color:var(--text-muted); font-size:.8rem;">
+              Todos os pedidos vinculados a esta sessão.
+            </small>
+          </div>
+          <div class="pill">
+            <span class="dot"></span>
+            <span>Total atual</span>
+            <strong>R$ {{ "%.2f"|format(total) }}</strong>
+          </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">Total da mesa</div>
+            <div class="kpi-value" id="kpi-total-mesa">
+              R$ {{ "%.2f"|format(total) }}
+            </div>
+            <div class="kpi-badge">Consumo</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Já pago</div>
+            <div class="kpi-value {% if total_pago >= total %}ok{% else %}att{% endif %}"
+                 id="kpi-total-pago">
+              R$ {{ "%.2f"|format(total_pago) }}
+            </div>
+            <div class="kpi-badge">Pagamentos</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Falta pagar</div>
+            <div class="kpi-value {% if saldo_restante > 0 %}att{% else %}ok{% endif %}"
+                 id="kpi-falta">
+              R$ {{ "%.2f"|format(saldo_restante) }}
+            </div>
+            <div class="kpi-badge">Saldo (c/ desconto)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Troco acumulado</div>
+            <div class="kpi-value {% if troco_total > 0 %}bad{% else %}{% endif %}"
+                 id="kpi-troco">
+              R$ {{ "%.2f"|format(troco_total) }}
+            </div>
+            <div class="kpi-badge">Troco total</div>
+          </div>
+        </div>
+
+        <div class="lista-pedidos">
+          {% if pedidos %}
+            {% for p in pedidos %}
+              <div class="pedido-group">
+                <div class="pedido-head">
+                  <div>
+                    <strong>Pedido #{{ p['id'] }}</strong>
+                    <span class="pill-small">{{ p['status'] or 'novo' }}</span>
+                  </div>
+                  <span class="pedido-total">
+                    R$ {{ "%.2f"|format(p['total']) }}
+                  </span>
+                </div>
+                <p style="margin:0; color:var(--text-muted); font-size:.78rem;">
+                  {{ p['data_hora'] }}
+                </p>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div style="padding:10px 14px; color:var(--text-muted); font-size:.85rem;">
+              Nenhum pedido encontrado para esta sessão.
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="top-links">
+          <a href="/mesa/{{ mesa['id'] }}">⬅ Voltar para a visão da mesa</a>
+        </div>
+      </section>
+
+      <!-- COLUNA DIREITA: CAIXA -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h3>Caixa da mesa</h3>
+            <small style="color:var(--text-muted); font-size:.8rem;">
+              Lançar pagamentos, aplicar desconto e fechar a mesa.
+            </small>
+          </div>
+        </div>
+
+        <!-- DESCONTO + RESUMO -->
+        <div class="form-dupla">
+          <div>
+            <label>Desconto total (R$)</label>
+            <input id="valor-desconto" type="number" min="0" step="0.01" value="{{ '%.2f'|format(desconto) }}">
+          </div>
+          <div>
+            <label>Total final (c/ desconto)</label>
+            <input id="total-final" type="text" readonly>
+          </div>
+        </div>
+
+        <div class="form-dupla" style="margin-top:8px;">
+          <div>
+            <label>Pago até agora</label>
+            <input id="total-pago-input" type="text" readonly>
+          </div>
+          <div>
+            <label>Falta pagar</label>
+            <input id="falta-pagar-input" type="text" readonly>
+          </div>
+        </div>
+
+        <!-- Lista de pagamentos -->
+        <label style="margin-top:10px;">Pagamentos registrados:</label>
+        <div class="pagamentos-list">
+          {% if pagamentos %}
+            {% for pg in pagamentos %}
+              <div class="pag-item" data-pagamento-id="{{ pg['id'] }}">
+                <div>
+                  <strong>{{ pg["forma"] }}</strong><br>
+                  <small>{{ pg["data_hora"] }}</small>
+                </div>
+                <div class="pag-item-valor">
+                  R$ {{ "%.2f"|format(pg["valor"]) }}
+                  {% if pg["troco"] > 0 %}
+                    <span class="pag-item-troco">(Troco R$ {{ "%.2f"|format(pg["troco"]) }})</span>
+                  {% endif %}
+                  <button
+                    class="btn-delete-pag"
+                    title="Excluir pagamento"
+                    onclick="excluirPagamento({{ pg['id'] }})">
+                    🗑️
+                  </button>
+
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div style="padding:8px 12px; color:var(--text-muted); font-size:.83rem;">
+              Nenhum pagamento lançado ainda.
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Form de novo pagamento -->
+        <div style="margin-top:10px;">
+          <h4 style="font-size:.95rem; margin-bottom:6px;">Lançar pagamento</h4>
+
+          <div class="form-dupla">
+            <div>
+              <label>Forma de pagamento</label>
+              <select id="forma">
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Pix">Pix</option>
+                <option value="Cartão Débito">Cartão Débito</option>
+                <option value="Cartão Crédito">Cartão Crédito</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+            <div>
+              <label>Valor recebido (R$)</label>
+              <input id="valor" type="number" min="0" step="0.01" placeholder="0,00">
+            </div>
+          </div>
+
+          <div class="form-dupla" style="margin-top:8px;">
+            <div>
+              <button class="btn btn-secondary" style="width:100%;"
+                      type="button"
+                      onclick="preencherRestante()">
+                🧮 Preencher restante
+              </button>
+            </div>
+            <div>
+              <button class="btn btn-secondary" style="width:100%;"
+                      type="button"
+                      onclick="registrarPagamento()">
+                💵 Registrar pagamento
+              </button>
+            </div>
+          </div>
+
+          <p id="info-troco"
+             style="margin-top:6px; font-size:.8rem; color:var(--text-muted); display:none;"></p>
+        </div>
+
+        <!-- Fechamento final -->
+        <div class="acoes">
+          <form method="POST"
+                action="/mesa/{{ mesa['id'] }}/fechar/confirmar"
+                onsubmit="sincronizarDescontoHidden()">
+
+            <input type="hidden" name="sessao_id" value="{{ sessao['id'] }}">
+            <input type="hidden" name="pagamento" value="Mesclado">
+            <input type="hidden" name="desconto" id="desconto-hidden" value="{{ '%.2f'|format(desconto) }}">
+
+            <label style="margin-top:10px;">Observações:</label>
+            <textarea name="observacao"
+                      placeholder="Ex: dividiu em 3 pessoas, parte em Pix, parte em dinheiro."></textarea>
+
+            <button
+              type="submit"
+              class="btn btn-primary"
+              {% if saldo_restante > 0 %}disabled{% endif %}
+              id="btn-fechar-mesa">
+              ✅ Fechar mesa
+              <span id="status-fechamento-texto">
+              {% if saldo_restante > 0 %}
+                (aguardando quitação)
+              {% else %}
+                (tudo pago)
+              {% endif %}
+              </span>
+            </button>
+          </form>
+
+          <button class="btn btn-danger" onclick="window.location.href='/admin/mesas/painel'">
+            ⬅ Voltar para o painel de mesas
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- JS externo -->
+<script src="{{ url_for('static', filename='js/fechar_conta.js') }}"></script>
+</body>
+</html>

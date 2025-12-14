@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Gerencial</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<header class="dashboard-header">
+    <h1>Dashboard Gerencial</h1>
+    <p class="sub">Sanduicheria do Wanderson — Estatísticas</p>
+</header>
+
+<main class="container">
+
+    <!-- CARDS -->
+    <section class="cards-row">
+        <div class="card">
+            <p class="label">Faturamento Hoje</p>
+            <h2 id="fat-hoje">R$ 0,00</h2>
+        </div>
+
+        <div class="card">
+            <p class="label">Faturamento Mês</p>
+            <h2 id="fat-mes">R$ 0,00</h2>
+        </div>
+
+        <div class="card">
+            <p class="label">Total Pedidos</p>
+            <h2 id="total-pedidos">0</h2>
+        </div>
+
+        <div class="card">
+            <p class="label">Ticket Médio</p>
+            <h2 id="ticket-medio">R$ 0,00</h2>
+        </div>
+    </section>
+
+    <!-- GRAFICOS -->
+    <section class="charts-grid">
+
+        <div class="chart-box">
+            <h3>Horários de Pico</h3>
+            <canvas id="graficoHorarios"></canvas>
+        </div>
+
+        <div class="chart-box">
+            <h3>Produtos Mais Vendidos</h3>
+            <canvas id="graficoProdutos"></canvas>
+        </div>
+
+        <div class="chart-box">
+            <h3>Vendas por Categoria</h3>
+            <canvas id="graficoCategorias"></canvas>
+        </div>
+
+    </section>
+
+    <!-- ULTIMOS PEDIDOS -->
+    <section class="ultimos-pedidos">
+        <h3>Últimos 10 pedidos</h3>
+        <div id="lista-ultimos"></div>
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+</body>
+</html>

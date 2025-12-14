@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Mesas - Administração</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/painel_categorias.css') }}">
+  <style>
+    .topo-mesas {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .topo-mesas h1 {
+      margin: 0;
+    }
+    .btn-painel-mesas {
+      padding: 10px 16px;
+      background: #0ea5e9;
+      color: #0f172a;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    .btn-painel-mesas:hover {
+      background: #38bdf8;
+    }
+    .mesa-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #0f172a;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #1e293b;
+    }
+    .mesa-info {
+      flex: 1;
+    }
+    .mesa-status {
+      font-size: 0.8rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+    }
+    .mesa-status.ativa {
+      background: #16a34a33;
+      color: #22c55e;
+    }
+    .mesa-status.inativa {
+      background: #991b1b33;
+      color: #f87171;
+    }
+    .mesa-acoes a,
+    .mesa-acoes button {
+      margin-left: 6px;
+    }
+    .campo-inline {
+      max-width: 120px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topo-mesas">
+  <h1>Mesas</h1>
+  <a class="btn-painel-mesas" href="/admin/mesas/painel">🔍 Ver painel de mesas</a>
+</div>
+
+<div class="box">
+  <h2>Nova Mesa</h2>
+  <form method="post" action="/admin/mesa/novo">
+    <label>Nome da mesa:</label>
+    <input type="text" name="nome" placeholder="Mesa 01" required>
+
+    <label>Capacidade (opcional):</label>
+    <input type="number" name="capacidade" min="1" placeholder="4">
+
+    <label>Observação (opcional):</label>
+    <input type="text" name="observacao" placeholder="Área externa, balcão, etc.">
+
+    <button type="submit">Adicionar Mesa</button>
+  </form>
+</div>
+
+<h2>Mesas cadastradas</h2>
+
+{% for m in mesas %}
+  <div class="mesa-card">
+    <form method="post" action="/admin/mesa/{{ m['id'] }}/atualizar" style="display:flex; flex:1; gap:10px; align-items:center;">
+      <div class="mesa-info">
+        <strong>{{ m['nome'] }}</strong>
+        {% if m['capacidade'] %}
+          <span>• {{ m['capacidade'] }} lugares</span>
+        {% endif %}
+        {% if m['observacao'] %}
+          <div><small>{{ m['observacao'] }}</small></div>
+        {% endif %}
+        <div>
+          <span class="mesa-status {% if m['ativa'] %}ativa{% else %}inativa{% endif %}">
+            {% if m['ativa'] %}Ativa{% else %}Inativa{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div>
+        Nome<br>
+        <input class="campo-inline" type="text" name="nome" value="{{ m['nome'] }}" required>
+      </div>
+
+      <div>
+        Capacidade<br>
+        <input class="campo-inline" type="number" name="capacidade" value="{{ m['capacidade'] or '' }}">
+      </div>
+
+      <div>
+        Obs.<br>
+        <input class="campo-inline" type="text" name="observacao" value="{{ m['observacao'] or '' }}">
+      </div>
+
+      <div>
+        Ativa?<br>
+        <input type="checkbox" name="ativa" {% if m['ativa'] %}checked{% endif %}>
+      </div>
+
+      <div class="mesa-acoes">
+        <button type="submit">Salvar</button>
+        {% if m['ativa'] %}
+          <a href="/admin/mesa/{{ m['id'] }}/desativar" class="btn-delete">Desativar</a>
+        {% else %}
+          <a href="/admin/mesa/{{ m['id'] }}/ativar" class="btn-edit">Ativar</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+{% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+.navbar {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.98);
+    padding: 18px 32px;       /* mais alto e espaçado */
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+}
+
+/* LOGO MAIOR E DESTACADA */
+.logo {
+    width: 60px;              /* antes 42px */
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* NOME MAIOR E MAIS FORTE */
+.brand {
+    font-size: 1.8rem;        /* antes ~1.3rem */
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text-main);
+}
+
+/* ajustes do container esquerdo */
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;                /* mais espaçamento entre logo e nome */
+}
+
+/* MENU */
+.nav-menu {
+    list-style: none !important;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 28px;                /* mais espaço entre botões do menu */
+}
+
+.nav-menu li a {
+    color: var(--text-main);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 1.05rem;       /* ligeiramente maior */
+    transition: 0.25s;
+}
+
+.nav-menu li a:hover {
+    background: rgba(255,255,255,0.10);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(34,197,94,0.25);
+}
+
+.logout {
+    color: var(--danger) !important;
+}
+
+.logout:hover {
+    background: rgba(239,68,68,0.15);
+    color: var(--danger) !important;
+}

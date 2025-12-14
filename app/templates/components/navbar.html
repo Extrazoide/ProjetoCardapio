@@ -1,0 +1,30 @@
+<nav class="navbar">
+    <div class="nav-left">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" class="logo">
+        <span class="brand">Burger Delivery</span>
+    </div>
+
+    <ul class="nav-menu">
+
+        {% if session.get('role') == 'admin' %}
+        <li><a href="/painel">🏛 Admin</a></li>
+        <li><a href="/admin/dashboard">📊 Dashboard</a></li>
+        <li><a href="/admin/mesas">🍽 Mesas</a></li>
+        <li><a href="/admin/produtos">🛒 Produtos</a></li>
+        <li><a href="/admin/categorias">📂 Categorias</a></li>
+        <li><a href="/cozinha">👨‍🍳 Cozinha</a></li>
+        {% endif %}
+
+        {% if session.get('role') == 'atendente' %}
+        <li><a href="/painel/atendente">👨‍🍳 Atendente</a></li>
+        <li><a href="/admin/mesas/painel">🍽 Abrir Mesa</a></li>
+        <li><a href="/cozinha">👨‍🍳 Cozinha</a></li>
+        {% endif %}
+
+        {% if session.get('user_id') %}
+        <li><a href="/logout" class="logout">🚪 Sair</a></li>
+        <li><a href="/alterar_senha">🔐 Alterar senha</a></li>
+        {% endif %}
+        
+    </ul>
+</nav>

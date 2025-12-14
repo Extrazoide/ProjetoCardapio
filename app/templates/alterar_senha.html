@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-container">
+    <h1 class="admin-title">Alterar Senha</h1>
+
+    <form method="POST">
+
+        <label>Senha atual</label>
+        <input type="password" name="senha_atual" required>
+
+        <label>Nova senha</label>
+        <input type="password" name="nova_senha" required>
+
+        <label>Confirmar nova senha</label>
+        <input type="password" name="confirmar" required>
+
+        <button class="btn-primary" style="margin-top:15px;">Salvar nova senha</button>
+    </form>
+
+    <a href="/painel" style="display:block; margin-top:15px; color:#38bdf8;">⬅ Voltar</a>
+</div>
+
+{% endblock %}

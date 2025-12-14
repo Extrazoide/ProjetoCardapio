@@ -1,0 +1,15 @@
+# Ambiente virtual
+venv/
+
+# Banco local
+banco.db
+
+# Cache Python
+__pycache__/
+*.pyc
+
+# Variáveis de ambiente
+.env
+
+# Outros
+.DS_Store

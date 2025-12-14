@@ -1,0 +1,227 @@
+/* ====================================== */
+/* PAINEL DE PRODUTOS - COMPACTO PREMIUM  */
+/* ====================================== */
+
+body {
+  background: #0d1117;
+  color: #e2e8f0;
+  font-family: "Inter", Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+
+/* ===================== */
+/*        TOPO           */
+/* ===================== */
+.topo {
+  display: flex;
+  justify-content: space-between; /* título esquerda / botões direita */
+  align-items: center;
+}
+
+.topo .acoes {
+  display: flex;
+  gap: 10px; /* espaço entre os botões */
+}
+
+
+.topo h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 600;
+}
+.btn-voltar {
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+  padding: 10px 16px;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.btn-add {
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+  padding: 10px 16px;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.btn-add:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+/* ===================== */
+/*     FORM NOVO         */
+/* ===================== */
+
+.form-novo {
+  background: #1e2532;
+  padding: 18px;
+  margin-bottom: 28px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 0 12px rgba(0,0,0,.35);
+}
+
+.form-novo h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.form-novo label {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.form-novo input,
+.form-novo select,
+.form-novo textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fff;
+  border: 1px solid #334155;
+  outline: none;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  transition: border-color .2s;
+}
+
+.form-novo input:focus,
+.form-novo select:focus,
+.form-novo textarea:focus {
+  border-color: #3b82f6;
+}
+
+.btn-salvar {
+  padding: 12px;
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  color: white;
+  border: none;
+  font-weight: 600;
+  border-radius: 8px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: 0.2s ease;
+}
+
+.btn-salvar:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+
+/* ================================
+   LISTA DE PRODUTOS – iFood Style
+================================== */
+.lista-produtos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* CARD */
+.card {
+  display: flex;
+  align-items: center;
+  background: #1e2533;
+  padding: 10px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.25);
+  transition: .15s ease;
+}
+
+.card:hover {
+  background: #232b3b;
+  transform: translateY(-1px);
+}
+
+/* Imagem – estilo iFood */
+.card img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #0f172a;
+}
+
+/* Info */
+.info {
+  flex: 1;
+  margin-left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.info h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: bold;
+  color: #f1f5f9;
+}
+
+.desc {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.preco {
+  margin-top: 2px;
+  font-size: 0.9rem;
+  color: #f97316;
+  font-weight: 600;
+}
+
+/* Badge categoria – igual delivery apps */
+.categoria {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  background: #334155;
+  color: #cbd5e1;
+  border-radius: 999px;
+  margin-top: 4px;
+}
+
+/* AÇÕES */
+.acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: bold;
+  min-width: 75px;
+  text-align: center;
+}
+
+.btn.editar {
+  background: #f59e0b;
+}
+
+.btn.excluir {
+  background: #ef4444;
+}
+
+/* Hover */
+.btn.editar:hover { background: #d97706; }
+.btn.excluir:hover { background: #dc2626; }

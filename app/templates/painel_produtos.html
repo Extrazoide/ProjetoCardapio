@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Gerenciar Produtos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/painel_produtos.css') }}">
+</head>
+
+<body>
+
+<header class="topo">
+  <h1>📦 Produtos</h1>
+
+  <div class="grupo-botoes">
+    <a href="#form-novo" class="btn-add">+ Novo Produto</a>
+    <a class="btn-voltar" href="/painel">⬅ Voltar</a>
+  </div>
+</header>
+
+
+<!-- 🔍 CAMPO DE PESQUISA -->
+<input type="text" id="campoBusca" class="campo-pesquisa" placeholder="Buscar produto...">
+
+<!-- 🧩 FILTRO DE CATEGORIAS -->
+<select id="filtroCategoria" class="campo-pesquisa">
+  <option value="">Todas categorias</option>
+  {% for c in categorias %}
+  <option value="{{ c['nome'] }}">{{ c['nome'] }}</option>
+  {% endfor %}
+</select>
+
+<section id="form-novo" class="form-novo">
+  <h2>Adicionar Produto</h2>
+
+  <form method="post" action="/admin/produto/novo" enctype="multipart/form-data">
+
+    <label>Nome:</label>
+    <input type="text" name="nome" required>
+
+    <label>Preço:</label>
+    <input type="number" step="0.01" name="preco" required>
+
+    <label>Categoria:</label>
+    <select name="categoria" required>
+      {% for c in categorias %}
+      <option value="{{ c['id'] }}">{{ c['nome'] }}</option>
+      {% endfor %}
+    </select>
+
+    <label>Descrição:</label>
+    <textarea name="descricao"></textarea>
+
+    <label>Imagem:</label>
+    <input type="file" name="imagem" accept="image/*">
+
+    <button type="submit" class="btn-salvar">Salvar Produto</button>
+    <a href="/admin/produtos" 
+      style="display:block; text-align:center; padding:10px; margin-top:10px;
+              background:#64748b; color:#fff; border-radius:6px; text-decoration:none;">
+      Cancelar
+    </a>
+
+  </form>
+</section>
+
+<h2 class="titulo-lista">Produtos cadastrados</h2>
+
+<div class="lista-produtos" id="listaProdutos">
+{% for p in produtos %}
+  <div class="card">
+    
+    <img src="{{ url_for('static', filename=p['imagem']) if p['imagem'] else url_for('static', filename='img/sem_foto.png') }}">
+
+    <div class="info">
+      <strong>{{ p['nome'] }}</strong>
+      <p class="desc">{{ p['descricao'] }}</p>
+      <p class="preco">R$ {{ '%.2f'|format(p['preco']) }}</p>
+
+      <span class="categoria" style="background: {{ p['cor'] or '#334155' }}">
+        {{ p['categoria'] }}
+      </span>
+    </div>
+
+    <div class="acoes">
+      <a href="/admin/produto/{{ p['id'] }}/editar" class="btn editar">Editar</a>
+      <a href="/admin/produto/{{ p['id'] }}/excluir" class="btn excluir"
+        onclick="return confirm('Excluir produto?')">Excluir</a>
+    </div>
+
+  </div>
+{% endfor %}
+</div>
+
+<script src="{{ url_for('static', filename='js/produtos_painel.js') }}"></script>
+
+</body>
+</html>

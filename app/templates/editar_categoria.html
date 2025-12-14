@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Categoria</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/painel_categorias.css') }}">
+</head>
+
+<body>
+
+<h1>Editar Categoria</h1>
+
+<div class="box">
+
+  <form method="post" action="/admin/categoria/{{ categoria['id'] }}/atualizar">
+
+    <label>Nome:</label>
+    <input type="text"
+           name="nome"
+           value="{{ categoria['nome'] }}"
+           required>
+
+    <label>Cor da categoria:</label>
+    <input type="color"
+           name="cor"
+           value="{{ categoria['cor'] or '#ff7a29' }}">
+
+    <button type="submit">Salvar Alterações</button>
+  </form>
+
+  <a href="/admin/categorias" class="btn-voltar">← Voltar</a>
+</div>
+
+</body>
+</html>

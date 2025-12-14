@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel de Pedidos - Cozinha</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cozinha.css') }}">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <h1>Painel de Pedidos</h1>
+      <p class="subtitle">Sanduicheria do Wanderson • Cozinha</p>
+    </div>
+    <div class="topbar-right">
+      <span id="status-conexao" class="status-dot status-ok">Online</span>
+      <span id="clock"></span>
+    </div>
+  </header>
+
+  <main class="board">
+
+    <section class="coluna coluna-novo" data-status="novo">
+      <div class="col-header">
+        <h2>Novo</h2>
+        <span class="badge" id="badge-novo">0</span>
+      </div>
+      <div class="col-body" id="lista-novo"></div>
+    </section>
+
+    <section class="coluna coluna-preparo" data-status="em preparo">
+      <div class="col-header">
+        <h2>Em preparo</h2>
+        <span class="badge" id="badge-preparo">0</span>
+      </div>
+      <div class="col-body" id="lista-preparo"></div>
+    </section>
+
+    <section class="coluna coluna-entrega" data-status="saiu para entrega">
+      <div class="col-header">
+        <h2>Saiu p/ entrega</h2>
+        <span class="badge" id="badge-entrega">0</span>
+      </div>
+      <div class="col-body" id="lista-entrega"></div>
+    </section>
+
+    <section class="coluna coluna-finalizado" data-status="finalizado">
+      <div class="col-header">
+        <h2>Finalizado</h2>
+        <span class="badge" id="badge-finalizado">0</span>
+      </div>
+      <div class="col-body" id="lista-finalizado"></div>
+    </section>
+
+  </main>
+
+  <!-- áudio opcional para novo pedido -->
+  <audio id="som-novo-pedido" preload="auto">
+    <source src="{{ url_for('static', filename='sound/campainha_classica.mp3') }}" type="audio/mpeg">
+  </audio>
+
+  <script src="{{ url_for('static', filename='js/cozinha.js') }}"></script>
+</body>
+</html>

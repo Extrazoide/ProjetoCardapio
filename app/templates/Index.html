@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanduicheria do Wanderson</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+
+<main class="app">
+
+  <!-- ========================= -->
+  <!--        CAPA / HEADER      -->
+  <!-- ========================= -->
+  <section class="cover-section">
+    <img class="cover-img" src="{{ url_for('static', filename='img/capa.png') }}" alt="Capa do cardápio">
+
+    <header class="estabelecimento-header">
+      <div class="profile">
+        <img class="logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Sanduicheria">
+        <div class="profile-info">
+          <h1 class="nome-estabelecimento">Burguer Delivery</h1>
+          <p class="detalhes">Aberto até 01h00 • Sem pedido mínimo</p>
+        </div>
+      </div>
+    </header>
+  </section>
+
+  <!-- ========================= -->
+  <!--     ABAS DAS CATEGORIAS   -->
+  <!-- ========================= -->
+<nav class="tabs-categorias">
+  {% for cat in categorias %}
+    <button class="tab-categoria"
+            data-cat-id="{{ cat['id'] }}"
+            style="--cat-color: {{ cat['cor'] }};">
+        {{ cat['nome'] }}
+    </button>
+  {% endfor %}
+</nav>
+
+
+  <!-- ========================= -->
+  <!-- LISTA DE PRODUTOS         -->
+  <!-- ========================= -->
+  <section class="produtos-secao">
+    <h2 class="titulo-bloco">Cardápio</h2>
+
+    <div class="grid-produtos">
+      {% for p in produtos %}
+        <article class="card-produto"
+                data-prod-id="{{ p['id'] }}"
+                data-cat-id="{{ p['categoria_id'] }}">
+          <div class="card-info">
+            <h3 class="card-titulo">{{ p['nome'] }}</h3>
+            {% if p['descricao'] %}
+              <p class="card-descricao">{{ p['descricao'] }}</p>
+            {% endif %}
+            <p class="card-preco">R$ {{ '%.2f'|format(p['preco']) }}</p>
+          </div>
+          <div class="card-imagem">
+            <img
+              src="{% if p['imagem'] %}{{ url_for('static', filename=p['imagem']) }}{% else %}{{ url_for('static', filename='img/sem_foto.png') }}{% endif %}"
+              alt="{{ p['nome'] }}"
+            >
+          </div>
+        </article>
+
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- ========================= -->
+  <!--    NAVEGAÇÃO INFERIOR     -->
+  <!-- ========================= -->
+  <nav class="nav-inferior">
+    <button class="nav-item ativo">Início</button>
+    <button class="nav-item">Pedidos</button>
+    <button class="nav-item" id="btn-abrir-carrinho">Carrinho</button>
+  </nav>
+
+  <!-- ========================= -->
+  <!-- BARRA DO CARRINHO RESUMO -->
+  <!-- ========================= -->
+  <div class="barra-carrinho" id="barra-carrinho">
+    <div class="carrinho-info">
+      <span id="carrinho-qtd">0 itens</span>
+      <span id="carrinho-total">R$ 0,00</span>
+    </div>
+    <button class="carrinho-botao">Ver carrinho</button>
+  </div>
+
+</main>
+
+<!-- ============================== -->
+<!--   TELA COMPLETA DO CARRINHO    -->
+<!-- ============================== -->
+<div id="tela-carrinho" class="carrinho-overlay escondido">
+  <div class="carrinho-caixa">
+    <div class="carrinho-topo">
+      <h2>Seu carrinho</h2>
+      <button id="btn-fechar-carrinho" class="carrinho-fechar">✕</button>
+    </div>
+
+    <div id="carrinho-itens" class="carrinho-itens"></div>
+
+    <div class="carrinho-total-area">
+      <span>Total:</span>
+      <span id="carrinho-total-grande">R$ 0,00</span>
+    </div>
+
+    <button id="btn-finalizar-pedido" class="carrinho-finalizar">
+      Finalizar pedido
+    </button>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!--      MODAL DO PRODUTO         -->
+<!-- ============================== -->
+<div id="modal-produto" class="modal-overlay escondido">
+  <div class="modal-caixa">
+
+    <button id="modal-fechar" class="modal-fechar">✕</button>
+
+    <img id="modal-produto-img" class="modal-img" alt="Produto">
+
+    <h2 id="modal-produto-nome" class="modal-nome"></h2>
+
+    <p id="modal-produto-desc" class="modal-desc"></p>
+
+    <p id="modal-produto-preco" class="modal-preco"></p>
+
+    <div class="modal-quantidade">
+      <button id="modal-qtd-menos" class="btn-qtd">-</button>
+      <span id="modal-qtd" class="qtd-num">1</span>
+      <button id="modal-qtd-mais" class="btn-qtd">+</button>
+    </div>
+
+    <textarea id="modal-observacao" class="modal-observacao"
+              placeholder="Alguma observação? (ex: tirar cebola)"></textarea>
+
+    <button id="modal-adicionar" class="modal-adicionar">
+      Adicionar ao carrinho
+    </button>
+
+  </div>
+</div>
+
+<!-- ============================== -->
+<!--        MODAL DE CHECKOUT       -->
+<!-- ============================== -->
+<div id="modal-checkout" class="checkout-overlay escondido">
+  <div class="checkout-caixa">
+    <h2>Finalizar pedido</h2>
+
+    <label>Nome *</label>
+    <input id="checkout-nome" type="text" placeholder="Seu nome">
+
+    <label>WhatsApp *</label>
+    <input id="checkout-telefone" type="tel" placeholder="(62) 9 9999-9999">
+
+    <label>Endereço *</label>
+    <input id="checkout-endereco" type="text" placeholder="Rua, número, bairro">
+
+    <label>Forma de pagamento *</label>
+    <select id="checkout-pagamento">
+      <option value="Dinheiro">Dinheiro</option>
+      <option value="Pix">Pix</option>
+      <option value="Cartão Débito">Cartão Débito</option>
+      <option value="Cartão Crédito">Cartão Crédito</option>
+    </select>
+
+    <label>Observação</label>
+    <textarea id="checkout-observacao" placeholder="Ex: Troco para 50"></textarea>
+
+    <button id="checkout-confirmar" class="btn-finalizar-checkout">
+      Confirmar pedido
+    </button>
+    <button id="checkout-fechar" class="checkout-fechar">
+      Cancelar
+    </button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/carrinho.js') }}"></script>
+</body>
+</html>

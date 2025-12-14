@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Categorias</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/painel_categorias.css') }}">
+</head>
+
+<body>
+
+<h1>Gerenciar Categorias</h1>
+
+<div class="box">
+  <h2>Nova Categoria</h2>
+
+  <form method="post" action="/admin/categoria/novo">
+
+    Nome:
+    <input type="text" name="nome" required>
+
+    Cor da categoria:
+    <input type="color" name="cor" value="#ff7a29">
+
+    <button type="submit">Adicionar</button>
+  </form>
+</div>
+
+<!-- ============================= -->
+<!-- BOTÃO ORDENAR CATEGORIAS     -->
+<!-- ============================= -->
+<div class="btn-ordenar-container">
+  <a href="/admin/categorias/ordenar" class="btn-ordenar">
+    🔄 Ordenar Categorias
+  </a>
+</div>
+
+
+<h2>Categorias já cadastradas</h2>
+
+{% for c in categorias %}
+<div class="cat-card">
+  <div class="cat-color" style="background: {{ c['cor'] }}"></div>
+
+  <div class="cat-info">
+    <strong>{{ c['nome'] }}</strong><br>
+    <small>Cor: {{ c['cor'] }}</small>
+  </div>
+
+  <div style="margin-left:auto;">
+    <a class="btn-edit" href="/admin/categoria/{{ c['id'] }}/editar">Editar</a>
+    <a class="btn-delete" href="/admin/categoria/{{ c['id'] }}/excluir"
+       onclick="return confirm('Excluir categoria?')">Excluir</a>
+  </div>
+</div>
+{% endfor %}
+
+</body>
+</html>

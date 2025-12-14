@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Ordenar Categorias</title>
+
+  <style>
+    body {
+      background: #0f172a;
+      color: #fff;
+      font-family: Arial;
+      padding: 20px;
+    }
+
+    .item {
+      background: #1e293b;
+      padding: 15px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      cursor: grab;
+      border-left: 8px solid var(--cor);
+    }
+
+    .item:active {
+      cursor: grabbing;
+    }
+  </style>
+
+</head>
+<body>
+
+<h2>Ordenar Categorias</h2>
+
+<p>Arraste para reorganizar:</p>
+
+<div id="lista">
+  {% for c in categorias %}
+    <div class="item"
+         draggable="true"
+         data-id="{{ c['id'] }}"
+         style="--cor: {{ c['cor'] }}">
+      {{ c['nome'] }}
+    </div>
+  {% endfor %}
+</div>
+
+<button id="salvar" style="margin-top:20px;padding:10px 20px;">Salvar Ordem</button>
+
+<script>
+const lista = document.getElementById("lista");
+let dragItem = null;
+
+document.querySelectorAll(".item").forEach(item => {
+  item.addEventListener("dragstart", () => dragItem = item);
+  item.addEventListener("dragover", e => e.preventDefault());
+  item.addEventListener("drop", () => {
+    if (dragItem !== item) {
+      lista.insertBefore(dragItem, item);
+    }
+  });
+});
+
+document.getElementById("salvar").onclick = async () => {
+  const ordem = [...document.querySelectorAll(".item")].map(i => i.dataset.id);
+
+  await fetch("/admin/categorias/reordenar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ordem })
+  });
+
+  alert("Ordem salva!");
+};
+</script>
+
+</body>
+</html>
